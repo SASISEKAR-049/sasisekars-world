@@ -1,6 +1,6 @@
 # Sasisekar R L — "Neural Editorial" portfolio
 
-A cinematic, animated personal portfolio for an AI & Data Science developer. The style is a dark ROG-inspired poster: near-black, one ROG red accent, Orbitron display type. The landing page sets your name huge across the screen over your photo, and a live neural-network particle field forms behind the contact section.
+A cinematic, animated personal portfolio for an AI & Data Science developer. The style is a dark ROG-inspired poster: near-black, one ROG red accent, Orbitron display type. The landing page floats your name across your photo, and a live neural-network particle field forms behind the contact section.
 
 Built with React 19, Tailwind CSS 4 and Vite 7. The page is pre-rendered at build time (so all content is readable without JavaScript) and React hydrates it. Every animation is a React component or hook built on Motion.
 
@@ -61,7 +61,6 @@ Search `src/data/content.js` for each token (`[SITE_URL]` is in `index.html`):
 
 | Token | Replace with |
 | --- | --- |
-| `[GITHUB_PROJECT_URL]` | Smart Attendance System repository |
 | `[DEMO_URL]` | Demo video or live demo of the project |
 | `[CERT_LINK_1]` | GenLab IB internship certificate |
 | `[CERT_LINK_2]` | Entudio Pvt Ltd internship certificate |
@@ -72,17 +71,18 @@ Until a link is replaced it does nothing when clicked and logs a reminder in the
 ### Images
 
 - **Portrait**: `assets/img/portrait-600|1000.avif|webp|jpg` were generated from your photo `assets/img/myphotd.jpeg` as a 4:5 head-and-shoulders crop. The page serves AVIF, then WebP, then JPEG, depending on browser support. It is shown in greyscale and turns to colour on hover. To use a different photo, export a 4:5 crop in the same three formats and sizes. Then move the face-scan box (the `DrawRect`, corners path and tag in `Scan` in `src/components/About.jsx`, 400×500 coordinates) so it frames the new face.
-- **Full-screen hero photo**: `assets/img/hero-color-720|1086.avif|webp|jpg` is the whole photo (`myphotd.jpeg` resized), in colour. It fills the landing page; a light gradient at the bottom keeps the name readable. With full motion it opens as an iris from the centre, then keeps "breathing" (a very slow push-in) and tilts slightly toward the mouse. Scrolling zooms it gently. Without motion it is one still image. To reframe it, change `object-position` on `.hero-bg__img` in `src/index.css`; phones use their own `top`/`height` values so the face sits above the name.
+- **Full-screen hero photo**: `assets/img/hero-color-720|1086.avif|webp|jpg` is the whole photo (`myphotd.jpeg` resized), in colour. It fills the whole landing page and the name floats across it below the face. The page is held in place for one screen of scrolling while the photo zooms and pans, the letters of the name scatter and the headline slides off word by word. With full motion it opens as an iris from the centre, then keeps "breathing" (a very slow push-in) and tilts slightly toward the mouse. Without motion it is one still image. To reframe it, change `object-position` on `.hero-bg__img` in `src/index.css` (there is one value for phones and one for wide screens).
+- **Hero video**: `assets/img/hero-loop-720|1086.mp4` is a silent 12-second loop made from the hero photo by `python3 scripts/hero-video.py` (moving clouds and trees; the person never moves). It plays only with full motion, over the photo. With a new photo, re-trace the polygons in that script and run it again.
 - **Social preview**: `assets/img/og-image.jpg` (1200×630) combines your name with the same photo.
 - **Project card**: `assets/img/project-smart-attendance-720|1086.*` is your photo as a face-recognition "demo frame": bounding box, facial landmarks, match score and ESP32-CAM readouts baked into the image. When you have a real screenshot of the system, replace these files (16:10) and update the `alt` text.
-- **"Coming soon" cards**: `soon-pixel.*` and `soon-blur.*` are pixelated and blurred versions of your photo, as if the next models are still learning. They are set in CSS (`.card__media--pixel`, `.card__media--blur`).
+- **Resume Analyzer and GD Arena cards**: `project-resume-analyzer-*` and `project-gd-arena-*` are real screenshots of the two apps in demo mode (16:10).
 - **Menu previews**: `preview-skills|experience|education|contact.*` are crops of your photo in blue, greyscale, cyan and deep-blue treatments. About uses the portrait and Projects uses the project card image.
 
-Every image on the site is generated from `assets/img/myphotd.jpeg`.
+Every other image on the site is generated from `assets/img/myphotd.jpeg`.
 
 ### Adding a project
 
-Copy `FeaturedCard` in `src/components/Projects.jsx` (or edit `comingSoon` in `content.js`). The horizontal scroll length adapts automatically. Replace a "Coming soon" card when you have a second project.
+Add an entry to `moreProjects` in `src/data/content.js` and its image (16:10) in `public/assets/img/`, as 720 and 1086 px wide AVIF, WebP and JPEG. The horizontal scroll length adapts automatically.
 
 ---
 

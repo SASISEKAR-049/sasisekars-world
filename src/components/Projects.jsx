@@ -2,7 +2,7 @@
    case study (self-drawing architecture diagram, pipeline sequence, highlights). */
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useSpring, useTransform } from 'motion/react';
-import { comingSoon, project } from '../data/content.js';
+import { moreProjects, project } from '../data/content.js';
 import { Button, Picture, Section, SectionHead, Tags, linkProps } from './ui.jsx';
 import { SplitText } from '../motion/SplitText.jsx';
 import { useGatedScroll, useMotionMode } from '../motion/MotionRoot.jsx';
@@ -16,7 +16,7 @@ export default function Projects() {
   return (
     <Section className="projects" id="projects" labelledBy="projects-title" bg="surface">
       <div className="wrap">
-        <SectionHead index="03" label="PROJECTS" meta="SELECTED WORK · PIPELINE GROWING" title="Projects" id="projects-title" />
+        <SectionHead index="03" label="PROJECTS" meta={`SELECTED WORK · ${pad(moreProjects.length + 1)} PROJECTS`} title="Projects" id="projects-title" />
       </div>
       <Gallery />
       {/* Hydrates separately from the gallery, to keep each start-up task short */}
@@ -67,7 +67,7 @@ function Gallery() {
             <span className="display gallery__intro-text">Selected<br />Work</span>
           </div>
           <FeaturedCard trackX={x} vw={size.vw} horizontal={horizontal} />
-          {comingSoon.map((p, i) => <SoonCard key={p.code} p={p} index={i + 1} />)}
+          {moreProjects.map((p, i) => <ProjectCard key={p.code} p={p} index={i + 1} trackX={x} vw={size.vw} horizontal={horizontal} />)}
         </motion.div>
       </div>
     </div>
@@ -82,18 +82,17 @@ const zoom = {
   hover: { scale: 1.07, transition: { duration: 1.1, ease: ease.outExpo } }
 };
 
-function FeaturedCard({ trackX, vw, horizontal }) {
-  const { full, fine } = useMotionMode();
-  const tilt = useTilt();
-  const cardRef = useRef(null);
+/* Sideways drift of a card's image inside its mask while the track slides */
+function useDrift({ trackX, vw, horizontal }) {
+  const ref = useRef(null);
   const [box, setBox] = useState({ left: 0, width: 1 });
 
   useEffect(() => {
     if (!horizontal) return undefined;
-    const measure = () => setBox({ left: cardRef.current.offsetLeft, width: cardRef.current.offsetWidth });
+    const measure = () => setBox({ left: ref.current.offsetLeft, width: ref.current.offsetWidth });
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(cardRef.current);
+    observer.observe(ref.current);
     return () => observer.disconnect();
   }, [horizontal]);
 
@@ -104,9 +103,25 @@ function FeaturedCard({ trackX, vw, horizontal }) {
     const p = Math.min(1, Math.max(0, (vw - left) / (vw + box.width)));
     return `${(-3.5 + p * 7).toFixed(3)}%`;
   });
+  return [ref, drift];
+}
 
+/* Masked card image: drifts with the track, zooms and ripples on hover */
+function CardMedia({ name, alt, drift, sizes }) {
+  const { full, fine } = useMotionMode();
   const distort = useDistortion(full && fine);
+  return (
+    <motion.div className={`card__media${distort.on ? ' is-distorting' : ''}`} {...distort.bind}>
+      <motion.div className="card__zoom" variants={zoom}>
+        <Picture name={name} widths={[720, 1086]} sizes={sizes} alt={alt} width="1086" height="679" loading="lazy" motionProps={{ style: { x: drift } }} />
+      </motion.div>
+    </motion.div>
+  );
+}
 
+function FeaturedCard(track) {
+  const tilt = useTilt();
+  const [cardRef, drift] = useDrift(track);
   return (
     <Reveal
       as="article"
@@ -118,20 +133,12 @@ function FeaturedCard({ trackX, vw, horizontal }) {
       {...tilt.bind}
       style={tilt.style}
     >
-      <motion.div className={`card__media${distort.on ? ' is-distorting' : ''}`} {...distort.bind}>
-        <motion.div className="card__zoom" variants={zoom}>
-          <Picture
-            name="project-smart-attendance"
-            widths={[720, 1086]}
-            sizes="(min-width: 1024px) 60vw, 100vw"
-            alt="Smart Attendance System demo frame: a camera feed recognising Sasisekar's face with a bounding box, facial landmarks and a 0.98 match score"
-            width="1086"
-            height="679"
-            loading="lazy"
-            motionProps={{ style: { x: drift } }}
-          />
-        </motion.div>
-      </motion.div>
+      <CardMedia
+        name="project-smart-attendance"
+        alt="Smart Attendance System demo frame: a camera feed recognising Sasisekar's face with a bounding box, facial landmarks and a 0.98 match score"
+        sizes="(min-width: 1024px) 60vw, 100vw"
+        drift={drift}
+      />
       <div className="card__body">
         <p className="label">{project.code} · {project.category} · FEATURED</p>
         <h3 className="display card__title">
@@ -165,20 +172,37 @@ function useDistortion(enabled) {
   return { on, bind };
 }
 
-function SoonCard({ p, index }) {
+/* Image like the featured card, with the details beside it on wide screens.
+   The whole card links to the repository. */
+function ProjectCard({ p, index, ...track }) {
+  const tilt = useTilt();
+  const [cardRef, drift] = useDrift(track);
   return (
-    <Reveal as="article" className="card card--soon" variants={fadeUp} index={index}>
-      <div className={`card__media card__media--soon card__media--${p.variant}`} aria-hidden="true">
-        <span className="label">{p.code} / {p.status}</span>
-        <span className="soon__bar">
-          <Loop className="soon__fill" animate={{ x: ['-100%', '250%'] }} transition={{ duration: 1.6, ease: ease.io }} />
-        </span>
-      </div>
+    <Reveal
+      as="article"
+      ref={cardRef}
+      className="card card--project"
+      variants={fadeUp}
+      index={index}
+      viewport={view.block}
+      whileHover="hover"
+      {...tilt.bind}
+      style={tilt.style}
+    >
+      <CardMedia name={p.image} alt={p.alt} sizes="(min-width: 1024px) 46vw, 100vw" drift={drift} />
       <div className="card__body">
-        <p className="label">{p.code} · IN THE PIPELINE</p>
-        <h3 className="display card__title">Coming soon</h3>
-        <p className="card__note">{p.note}</p>
+        <p className="label">{p.code} · {p.category}</p>
+        <h3 className="display card__title">
+          <motion.a className="inline-block origin-left" href={p.github} target="_blank" rel="noopener noreferrer" data-cursor="CODE" whileTap={pressSoft}>{p.title}</motion.a>
+        </h3>
+        <p className="card__subtitle">{p.subtitle}</p>
+        <ul className="card__points">
+          {p.points.map((pt) => <li key={pt}>{pt}</li>)}
+        </ul>
+        <Tags items={p.tags} />
+        <span className="link-mono text-accent" aria-hidden="true">View on GitHub ↗</span>
       </div>
+      <Glare glare={tilt.glare} />
     </Reveal>
   );
 }

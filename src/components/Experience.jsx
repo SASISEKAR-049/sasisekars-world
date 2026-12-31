@@ -10,7 +10,7 @@ import { CountUp, Reveal, view } from '../motion/primitives.jsx';
 import { ease } from '../motion/presets.js';
 
 const pad = (n) => String(n).padStart(2, '0');
-const years = experience.map((x) => x.year);
+const years = experience.flatMap((x) => x.period.match(/\d{4}/g).map(Number));
 
 const cardIn = {
   hidden: (i) => ({ opacity: 0, x: i % 2 === 0 ? '-18%' : '18%', rotateY: i % 2 === 0 ? 14 : -14 }),
@@ -96,6 +96,12 @@ function Card({ item, index, scrollY, range }) {
           <p className="label">{pad(index + 1)} / {pad(experience.length)} · {item.kind}</p>
           <h3 className="xp-card__role">{item.role}</h3>
           <p className="xp-card__org">{item.org}</p>
+          <p className="label">{item.period}</p>
+          {item.points && (
+            <ul className="xp-card__points">
+              {item.points.map((pt) => <li key={pt}>{pt}</li>)}
+            </ul>
+          )}
           {item.cert && <ULink className="link-mono" {...linkProps(item.cert)} target="_blank" rel="noopener noreferrer">View Certificate ↗</ULink>}
         </div>
         {/* Opaque shade (not card opacity), so the card below never shows through */}

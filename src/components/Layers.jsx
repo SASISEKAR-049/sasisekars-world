@@ -2,6 +2,7 @@
    WebGL canvas, custom cursor and the "ai" easter egg. */
 import { useEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react';
+import { img } from '../data/content.js';
 import { Picture } from './ui.jsx';
 import { useTheme } from './Theme.jsx';
 import { useToast } from './Toast.jsx';
@@ -47,14 +48,17 @@ export function SectionBackdrop() {
 }
 
 /* ---------- Hero photo ----------
-   The photo fills the right part of the landing page (all of it on phones),
-   toned down and faded into the page so the accent type reads over it.
+   The photo fills the whole landing page, face in the centre; the name
+   floats across it at chest height.
    Server render and reduced motion: the still photo.
    Full motion:
    - Intro: the photo opens as an iris from the centre while it settles from 1.25×.
-   - Living photo: it then keeps breathing (a very slow push-in) and tilts
+   - Video: a silent loop of the same photo (moving clouds and trees) fades in
+     over it once it can play. Made by scripts/hero-video.py.
+   - Living photo: it also keeps breathing (a slow push-in) and tilts
      toward the mouse, like looking through a window.
-   - Scroll: the photo zooms and drifts down. */
+   - Scroll: the page is held in place for one screen of scrolling while the
+     camera moves in and pans, and the dark layer behind the text lifts. */
 const heroPicture = {
   name: 'hero-color',
   widths: [720, 1086],
@@ -77,9 +81,12 @@ const settle = {
 export function HeroBackground({ heroRef }) {
   const { mode, full, fine, intro } = useMotionMode();
   const [height, setHeight] = useState(null);
-  const progress = useGatedScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const zoom = useTransform(progress, [0, 1], [1, 1.15]);
-  const drift = useTransform(progress, [0, 1], ['0%', '12%']);
+  const progress = useGatedScroll({ target: heroRef, offset: ['start start', 'end end'] });
+  const smooth = useSpring(progress, spring.scrub);
+  const zoom = useTransform(smooth, [0, 1], [1, 1.35]);
+  const panX = useTransform(smooth, [0, 0.5, 1], ['0%', '-4%', '3%']);     // stays inside what the zoom adds
+  const panY = useTransform(smooth, [0, 1], ['0%', '-5%']);
+  const shade = useTransform(smooth, [0, 0.55], [1, 0]);
 
   // Keep this page-level layer exactly as tall as the hero section
   useEffect(() => {
@@ -91,14 +98,16 @@ export function HeroBackground({ heroRef }) {
   }, [heroRef]);
 
   return (
-    <div className="hero-bg absolute top-0 left-0 w-full z-0 overflow-hidden pointer-events-none bg-paper" data-theme="dark" style={{ height: height ?? undefined }} aria-hidden="true">
+    <div className="hero-bg absolute top-0 left-0 w-full z-0 overflow-clip pointer-events-none bg-paper" data-theme="dark" style={{ height: height ?? undefined }} aria-hidden="true">
+      <div className="hero-bg__pin">
       {/* key: switching between the still and the animated photo remounts it in its start state */}
-      <motion.div className="hero-bg__frame" key={full ? 'motion' : 'still'} style={full ? { scale: zoom, y: drift } : undefined}>
+      <motion.div className="hero-bg__frame" key={full ? 'motion' : 'still'} style={full ? { scale: zoom, x: panX, y: panY } : undefined}>
         {full ? (
           <motion.div className="absolute inset-0 overflow-hidden" variants={iris} initial="hidden" animate={intro ? 'show' : 'hidden'}>
             <motion.div className="absolute inset-0" variants={settle}>
               <LivingPhoto fine={fine}>
                 <Picture {...heroPicture} fetchPriority="high" />
+                <HeroVideo start={intro} />
               </LivingPhoto>
             </motion.div>
           </motion.div>
@@ -110,13 +119,60 @@ export function HeroBackground({ heroRef }) {
           </div>
         )}
       </motion.div>
-      <div className="hero-bg__shade absolute inset-0 z-[3]" />
+      <motion.div className="hero-bg__shade absolute inset-0 z-[3]" style={{ opacity: shade }} />
+      <div className="hero-bg__edge absolute inset-0 z-[3]" />
+      </div>
     </div>
   );
 }
 
+/* The loop starts downloading when the intro plays, so it never delays the first
+   paint. It pauses off screen. If it cannot play (data saver, low-power mode,
+   autoplay blocked) the photo underneath simply stays visible. */
+function HeroVideo({ start }) {
+  const ref = useRef(null);
+  const [src, setSrc] = useState(null);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!start || navigator.connection?.saveData) return;
+    setSrc(img(`hero-loop-${window.innerWidth < 768 ? 720 : 1086}.mp4`));
+  }, [start]);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!src || !video) return undefined;
+    video.muted = true;      // React does not write the attribute; browsers need it for autoplay
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [src]);
+
+  if (!src) return null;
+  return (
+    <motion.video
+      ref={ref}
+      className="hero-bg__img"
+      src={src}
+      muted
+      loop
+      playsInline
+      disablePictureInPicture
+      preload="auto"
+      tabIndex={-1}
+      onPlaying={() => setPlaying(true)}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: playing ? 1 : 0 }}
+      transition={{ duration: 0.8, ease: 'easeOut' }}
+    />
+  );
+}
+
 /* "Living photo": the still photo made to feel alive without video.
-   - Breathing: an endless, very slow push-in and sideways drift.
+   - Breathing: an endless, slow push-in and sideways drift.
    - Depth: the photo plane tilts a couple of degrees toward the mouse; on
      touch screens it sways gently by itself.
    Both run only while the hero is on screen (Loop) and only with full motion.
@@ -138,7 +194,7 @@ function LivingPhoto({ fine, children }) {
     return () => offs.forEach((off) => off());
   }, [fine, rx, ry]);
 
-  const breathe = { scale: [1.04, 1.1, 1.04], x: ['0%', '-1%', '0%'] };
+  const breathe = { scale: [1.04, 1.09, 1.04], x: ['0%', '-1%', '0%'] };
   return (
     <motion.div className="absolute inset-0" style={{ rotateX, rotateY, transformPerspective: 1400 }}>
       <Loop
@@ -146,7 +202,7 @@ function LivingPhoto({ fine, children }) {
         className="absolute inset-0"
         style={{ scale: 1.04 }}
         animate={fine ? breathe : { ...breathe, rotateY: [-1.2, 1.2, -1.2], rotateX: [0.6, -0.6, 0.6] }}
-        transition={{ duration: 26, ease: ease.sine }}
+        transition={{ duration: 18, ease: ease.sine }}
       >
         {children}
       </Loop>

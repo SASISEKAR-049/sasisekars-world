@@ -76,7 +76,7 @@ export default function Preloader() {
       {/* 1. Entry screen */}
       <div className="preloader__gate absolute inset-0 grid place-content-center justify-items-center gap-7 p-(--pad) text-center" data-gate="">
         <p className="font-ui font-semibold text-[11px] leading-[1.6] tracking-[0.2em] uppercase text-muted" id="gate-title">
-          Sasisekar R L — AI &amp; Data Science Portfolio
+          Sasisekar R L — AI &amp; Backend Developer Portfolio
         </p>
         <Button
           as="button"

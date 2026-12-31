@@ -33,7 +33,7 @@ export function Contact() {
 
         <RepelTitle />
 
-        <Reveal as="p" className="contact__sub" variants={fadeUp}>Open to internships and entry-level opportunities in AI, ML and backend development.</Reveal>
+        <Reveal as="p" className="contact__sub" variants={fadeUp}>Open to software development and AI/ML engineering roles.</Reveal>
 
         <Reveal className="contact__email-row" variants={fadeUp}>
           <ULink
