@@ -118,4 +118,4 @@ Run `npm run build` and publish `dist/`.
 - **Animation feel:** `src/motion/presets.js`.
 - **Neural field:** particle counts and link distance are constants at the top of `createNeural()` in `src/webgl/neural.js`; its colours are the `--neural-*` tokens.
 - **Typewriter phrases:** `profile.typer` in `src/data/content.js`.
-- **Entry screen (switched off):** the page opens directly on the hero. The old "View Portfolio" screen is still in `src/components/Preloader.jsx`; to bring it back, render `<Preloader />` in `src/App.jsx` and add the `show-preloader` class in the `index.html` head script.
+- **Entry screen and preloader:** every visit opens on a dark screen with a single "View Portfolio" button (focused, so Enter works). Clicking it runs the 000→100% boot sequence, then the screen wipes into the hero. Links straight to a section (e.g. `…/#projects`) skip it, as do visitors with reduced motion or without JavaScript. The timeline is in `src/components/Preloader.jsx`.
