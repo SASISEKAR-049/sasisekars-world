@@ -66,7 +66,7 @@ Search `src/data/content.js` for each token (`[SITE_URL]` is in `index.html`):
 | `[CERT_LINK_2]` | Entudio Pvt Ltd internship certificate |
 | `[SITE_URL]` | The live URL, without a trailing slash. It is used by the canonical link (**uncomment** that line) and the social preview image `[SITE_URL]/assets/img/og-image.jpg` |
 
-Until a link is replaced it does nothing when clicked and logs a reminder in the browser console, so nobody lands on a broken URL.
+Until a link in `content.js` is replaced, its button is hidden. It appears by itself once a real URL is there.
 
 ### Images
 

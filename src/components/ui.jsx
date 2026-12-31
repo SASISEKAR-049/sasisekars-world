@@ -211,9 +211,5 @@ export function Picture({ name, widths, sizes, alt, width, height, className = '
   );
 }
 
-/* Links still pointing at "[PLACEHOLDER]" get a tooltip; MotionRoot blocks the click */
-export function linkProps(href) {
-  return href.startsWith('[')
-    ? { href, title: `Placeholder: replace ${href} in src/data/content.js` }
-    : { href };
-}
+/* False while a link is missing or still a "[PLACEHOLDER]": its button is not shown */
+export const hasLink = (href) => Boolean(href) && !href.startsWith('[');

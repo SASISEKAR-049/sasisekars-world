@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { experience } from '../data/content.js';
-import { Section, SectionHead, ULink, linkProps } from './ui.jsx';
+import { Section, SectionHead, ULink, hasLink } from './ui.jsx';
 import { useGatedScroll, useMotionMode } from '../motion/MotionRoot.jsx';
 import { CountUp, Reveal, view } from '../motion/primitives.jsx';
 import { ease } from '../motion/presets.js';
@@ -102,7 +102,7 @@ function Card({ item, index, scrollY, range }) {
               {item.points.map((pt) => <li key={pt}>{pt}</li>)}
             </ul>
           )}
-          {item.cert && <ULink className="link-mono" {...linkProps(item.cert)} target="_blank" rel="noopener noreferrer">View Certificate ↗</ULink>}
+          {hasLink(item.cert) && <ULink className="link-mono" href={item.cert} target="_blank" rel="noopener noreferrer">View Certificate ↗</ULink>}
         </div>
         {/* Opaque shade (not card opacity), so the card below never shows through */}
         <motion.span className="xp-card__shade" style={{ opacity: shade }} aria-hidden="true" />

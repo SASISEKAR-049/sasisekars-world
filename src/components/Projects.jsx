@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useSpring, useTransform } from 'motion/react';
 import { moreProjects, project } from '../data/content.js';
-import { Button, Picture, Section, SectionHead, Tags, linkProps } from './ui.jsx';
+import { Button, Picture, Section, SectionHead, Tags, hasLink } from './ui.jsx';
 import { SplitText } from '../motion/SplitText.jsx';
 import { useGatedScroll, useMotionMode } from '../motion/MotionRoot.jsx';
 import { useTilt } from '../motion/hooks.js';
@@ -242,8 +242,8 @@ function CaseStudy() {
       </ol>
 
       <div className="case__links">
-        <Button {...linkProps(project.github)} solid arrow="↗" target="_blank" rel="noopener noreferrer">View on GitHub</Button>
-        <Button {...linkProps(project.demo)} arrow="↗" target="_blank" rel="noopener noreferrer">Live Demo / Video</Button>
+        {hasLink(project.github) && <Button href={project.github} solid arrow="↗" target="_blank" rel="noopener noreferrer">View on GitHub</Button>}
+        {hasLink(project.demo) && <Button href={project.demo} arrow="↗" target="_blank" rel="noopener noreferrer">Live Demo / Video</Button>}
       </div>
 
       <SvgDefs />
